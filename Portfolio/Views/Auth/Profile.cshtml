@@ -1,0 +1,78 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "Profile";
+    ViewData["Scene"] = "dawn";
+
+    var u = Model.User;
+    var stats = Model.Stats;
+    var photo = Ui.SafeImage(u.ProfileImageUrl);
+}
+
+<div class="page">
+    <section class="profile-head" aria-label="My profile">
+        <span class="avatar">
+            @if (photo is not null)
+            {
+                <img src="@photo" alt="Profile picture of @u.FullName" />
+            }
+            else
+            {
+                @stats.Initial
+            }
+        </span>
+
+        <div>
+            <p class="eyebrow">My profile</p>
+            <h1 class="profile-name">@u.FullName</h1>
+            <p class="handle">@@@u.Username</p>
+            <p class="profile-bio">@(string.IsNullOrWhiteSpace(u.Bio) ? "You haven't written a bio yet. A sentence or two helps visitors get to know you." : u.Bio)</p>
+            <div class="stat-row">
+                <span class="stat-pill"><b>@stats.CourseCount</b> Courses</span>
+                <span class="stat-pill"><b>@stats.ProjectCount</b> Projects</span>
+                <span class="stat-pill">Member since @u.CreatedAt.ToString("MMM yyyy")</span>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a class="btn btn-lime" asp-controller="Auth" asp-action="EditProfile">@Html.Icon("pencil") Edit profile</a>
+            <a class="btn btn-ghost" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@u.Username">@Html.Icon("globe") My public page</a>
+        </div>
+    </section>
+
+    <div class="detail-grid">
+        <section class="sheet" aria-labelledby="account-title">
+            <div class="section-head"><h2 id="account-title">Account details</h2></div>
+            <ul class="facts">
+                <li>
+                    <span class="fact-icon">@Html.Icon("user")</span>
+                    <span><span class="fact-label">Full name</span><span class="fact-value">@u.FullName</span></span>
+                </li>
+                <li>
+                    <span class="fact-icon">@Html.Icon("globe")</span>
+                    <span><span class="fact-label">Public address</span><span class="fact-value">/u/@u.Username</span></span>
+                </li>
+                <li>
+                    <span class="fact-icon">@Html.Icon("mail")</span>
+                    <span>
+                        <span class="fact-label">Email <span class="private-tag">@Html.Icon("lock") Private</span></span>
+                        <span class="fact-value">@(string.IsNullOrWhiteSpace(u.Email) ? "Not set" : u.Email)</span>
+                    </span>
+                </li>
+                <li>
+                    <span class="fact-icon">@Html.Icon("calendar")</span>
+                    <span><span class="fact-label">Planted on</span><span class="fact-value">@u.CreatedAt.ToString("MMMM d, yyyy")</span></span>
+                </li>
+            </ul>
+        </section>
+
+        <aside class="sheet" aria-labelledby="quick-title">
+            <div class="section-head"><h2 id="quick-title">Tend your garden</h2></div>
+            <div>
+                <a class="btn btn-ghost btn-block" asp-controller="Courses" asp-action="Index">@Html.Icon("book") Manage courses</a>
+                <a class="btn btn-ghost btn-block mt-1" asp-controller="Projects" asp-action="Index">@Html.Icon("sprout") Manage projects</a>
+                <a class="btn btn-ghost btn-block mt-1" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") Explore other gardens</a>
+            </div>
+            <p class="hint mt-2">Visitors can see your name, bio, courses and projects. Your email and password are never shown.</p>
+        </aside>
+    </div>
+</div>

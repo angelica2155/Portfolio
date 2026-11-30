@@ -1,0 +1,28 @@
+@model Project
+@{
+    ViewData["Title"] = "Add a project";
+    ViewData["Scene"] = "mist";
+}
+
+<div class="page page--narrow">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Projects" asp-action="Index">Projects</a> @Html.Icon("chevron-right") <span aria-current="page">New project</span>
+    </nav>
+
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">Project details</p>
+            <h1>Plant a <em>new project</em></h1>
+            <p class="lead">Tell the story, add a few photos and links. It will appear on your public page for visitors to enjoy.</p>
+        </div>
+    </header>
+
+    <section class="sheet">
+        <partial name="_ProjectForm" model="Model" />
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/project-form.js" asp-append-version="true"></script>
+}

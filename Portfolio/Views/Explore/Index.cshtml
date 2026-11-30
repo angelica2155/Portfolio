@@ -1,0 +1,93 @@
+@model ExploreViewModel
+@{
+    ViewData["Title"] = "Explore";
+    ViewData["Scene"] = "dawn";
+    var me = User.Identity?.Name;
+}
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">The garden gate is open</p>
+            <h1>Walk through <em>every garden</em></h1>
+            <p class="lead">Pick a gardener to read about their courses and see their projects. Look around as long as you like. Nothing here can be changed by visitors.</p>
+        </div>
+
+        <form class="search" role="search" method="get" asp-controller="Explore" asp-action="Index">
+            <div class="pill-field mb-0">
+                <label class="sr-only" for="q">Search gardeners</label>
+                <div class="pill-box">
+                    <span class="pf-icon">@Html.Icon("search")</span>
+                    <input id="q" name="q" value="@Model.Query" class="input" type="search" maxlength="60" placeholder="Search by name or username" autocomplete="off" />
+                </div>
+            </div>
+        </form>
+    </header>
+
+    <section class="sheet" aria-label="Gardeners">
+        @if (Model.Gardeners.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("search")</span>
+                @if (string.IsNullOrEmpty(Model.Query))
+                {
+                    <h3>No gardens yet</h3>
+                    <p>Be the first to plant one. It only takes a minute.</p>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a class="btn btn-lime" asp-controller="Auth" asp-action="Register">@Html.Icon("sprout") Join the garden</a>
+                    }
+                }
+                else
+                {
+                    <h3>No gardener matches &ldquo;@Model.Query&rdquo;</h3>
+                    <p>Try a shorter name, or clear the search to see everyone.</p>
+                    <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">Show all gardeners</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="section-head">
+                <div>
+                    <h2>@(string.IsNullOrEmpty(Model.Query) ? Ui.Plural(Model.Gardeners.Count, "gardener", "gardeners") : $"{Ui.Plural(Model.Gardeners.Count, "match", "matches")} for “{Model.Query}”")</h2>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Query))
+                {
+                    <a class="btn btn-ghost btn-sm" asp-controller="Explore" asp-action="Index">Clear search</a>
+                }
+            </div>
+
+            <div class="grid-people">
+                @foreach (var g in Model.Gardeners)
+                {
+                    var photo = Ui.SafeImage(g.ProfileImageUrl);
+                    <article class="card person-card">
+                        <div class="person-top">
+                            <span class="avatar" style="--sz:64px">
+                                @if (photo is not null)
+                                {
+                                    <img src="@photo" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    @g.Initial
+                                }
+                            </span>
+                            <div>
+                                <h3><a class="stretch" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@g.Username">@g.FullName</a></h3>
+                                <span class="muted">@@@g.Username @(g.Username == me ? "· you" : "")</span>
+                            </div>
+                        </div>
+                        <p class="bio clamp-2">@(string.IsNullOrWhiteSpace(g.Bio) ? "Still growing their story." : g.Bio)</p>
+                        <div class="person-stats">
+                            <span class="stat-pill"><b>@g.CourseCount</b> @(g.CourseCount == 1 ? "course" : "courses")</span>
+                            <span class="stat-pill"><b>@g.ProjectCount</b> @(g.ProjectCount == 1 ? "project" : "projects")</span>
+                        </div>
+                        <span class="link-arrow">Visit garden @Html.Icon("arrow-up-right")</span>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

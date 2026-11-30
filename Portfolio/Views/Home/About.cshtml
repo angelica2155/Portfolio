@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "About";
+    ViewData["Scene"] = "noon";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+}
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">About the garden</p>
+            <h1>A calm place for <em>growing work</em></h1>
+            <p class="lead">
+                Angelica's Garden is a portfolio where every course is a flower bed and every project is a bloom.
+                Gardeners keep their own work here, and anyone can walk around and enjoy it.
+            </p>
+        </div>
+        <div class="page-actions">
+            @if (isAuth)
+            {
+                <a class="btn btn-lime" asp-controller="Home" asp-action="Index">@Html.Icon("home") Back home</a>
+                <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") Explore gardens</a>
+            }
+            else
+            {
+                <a class="btn btn-lime" asp-controller="Auth" asp-action="Register">@Html.Icon("sprout") Join the garden</a>
+                <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") Browse as visitor</a>
+            }
+        </div>
+    </header>
+
+    <section class="sheet" aria-labelledby="about-how">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">How it works</p>
+                <h2 id="about-how">Plant, tend, <em class="fill-text">share</em></h2>
+            </div>
+        </div>
+        <div class="pillars">
+            <article class="card pillar">
+                <span class="fact-icon">@Html.Icon("sprout")</span>
+                <h3>Plant</h3>
+                <p>Add the courses you take, then plant projects inside them with photos, a video and helpful links.</p>
+            </article>
+            <article class="card pillar">
+                <span class="fact-icon">@Html.Icon("pencil")</span>
+                <h3>Tend</h3>
+                <p>Come back whenever you like to polish a story, swap a photo or finish a project. Everything stays yours.</p>
+            </article>
+            <article class="card pillar">
+                <span class="fact-icon">@Html.Icon("globe")</span>
+                <h3>Share</h3>
+                <p>Every gardener gets a public page at <span class="url-hint">/u/username</span> that anyone can open and enjoy.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="sheet" aria-labelledby="about-rules">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Look, don't touch</p>
+                <h2 id="about-rules">Who can do <em class="fill-text">what</em></h2>
+            </div>
+        </div>
+        <div class="rules">
+            <div class="rule">
+                <h3>@Html.Icon("eye") Visitors</h3>
+                <ul>
+                    <li>@Html.Icon("check") Browse every gardener, course and project</li>
+                    <li>@Html.Icon("check") Open photos in a big viewer</li>
+                    <li>@Html.Icon("check") Follow video, Drive and social links</li>
+                    <li>@Html.Icon("x") Cannot add, edit or delete anything</li>
+                </ul>
+            </div>
+            <div class="rule rule--owner">
+                <h3>@Html.Icon("pencil") The gardener</h3>
+                <ul>
+                    <li>@Html.Icon("check") Signs in to a private home with edit tools</li>
+                    <li>@Html.Icon("check") Adds, edits and removes their own courses and projects</li>
+                    <li>@Html.Icon("check") Updates their profile and photos</li>
+                    <li>@Html.Icon("x") Cannot change anybody else's garden</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <figure class="sheet note-card">
+        <blockquote>
+            <p>I am an Associate in Computer Technology student, passionate about technology, creativity and continuous learning.</p>
+            <p>I enjoy exploring programming, web development, multimedia, database management and digital design. Like a garden, I believe that skills grow through patience, dedication and experience.</p>
+        </blockquote>
+        <figcaption>Angelica Benedito &middot; Computer Technology, Multimedia &amp; Web Development</figcaption>
+    </figure>
+</div>

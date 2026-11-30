@@ -1,0 +1,47 @@
+@model List<Course>
+@{
+    ViewData["Title"] = "Courses";
+    ViewData["Scene"] = "noon";
+    var username = User.Identity?.Name ?? "";
+}
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">My courses</p>
+            <h1>Where learning <em>takes root</em></h1>
+            <p class="lead">Each course is a bed in your garden. Add the ones you are taking, then plant your projects inside them.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-lime" asp-controller="Courses" asp-action="Create">@Html.Icon("plus") Add a course</a>
+            <a class="btn btn-ghost" asp-controller="Projects" asp-action="Index">@Html.Icon("sprout") My projects</a>
+        </div>
+    </header>
+
+    <section class="sheet" aria-label="Your courses">
+        @if (Model.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("book")</span>
+                <h3>No courses yet</h3>
+                <p>Plant your first course, for example <strong>DBMWEB1</strong>, and your projects will grow inside it.</p>
+                <a class="btn btn-lime" asp-controller="Courses" asp-action="Create">@Html.Icon("plus") Add my first course</a>
+            </div>
+        }
+        else
+        {
+            <div class="section-head">
+                <div>
+                    <h2>@Ui.Plural(Model.Count, "course", "courses")</h2>
+                    <p>Visitors see these on your <a asp-controller="Explore" asp-action="Portfolio" asp-route-username="@username">public page</a>.</p>
+                </div>
+            </div>
+            <div class="grid-cards">
+                @foreach (var course in Model)
+                {
+                    <partial name="_CourseCard" model="new CourseCardVm(course, username, true)" />
+                }
+            </div>
+        }
+    </section>
+</div>

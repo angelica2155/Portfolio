@@ -1,0 +1,187 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    ViewData["Scene"] = "dawn";
+
+    var me = Model.Me;
+    var featured = Model.Projects.Take(5).ToList();
+    var publicPath = Url.Action("Portfolio", "Explore", new { username = me.Username })!;
+
+    // Shown on the strip until the first project exists
+    var starters = new[]
+    {
+        new { Title = "Plant your first course", Tag = "Courses",  Ctl = "Courses",  Act = "Create",      Cover = 1 },
+        new { Title = "Add a project with photos", Tag = "Projects", Ctl = "Projects", Act = "Create",     Cover = 2 },
+        new { Title = "Tell visitors who you are", Tag = "Profile",  Ctl = "Auth",     Act = "EditProfile", Cover = 3 }
+    };
+    var tileCount = featured.Count > 0 ? featured.Count : starters.Length;
+}
+
+<section class="hero">
+    <div class="hero-copy">
+        <div class="hero-panel" aria-hidden="true"></div>
+
+        <p class="eyebrow">Welcome back, @me.FirstName</p>
+
+        <h1 class="hero-title" aria-label="Grow gently">
+            <span class="ht-out" aria-hidden="true">Grow<br />Gently</span>
+            <span class="ht-in" aria-hidden="true">Grow<br />Gently</span>
+        </h1>
+
+        <p class="hero-lede">
+            Your courses, projects and photos live here, tended in one quiet place.
+            Visitors can wander through your garden &mdash; only you can change a single leaf of it.
+        </p>
+
+        <div class="hero-cta">
+            <a class="btn btn-lime" asp-controller="Projects" asp-action="Create">@Html.Icon("plus") Add a project</a>
+            <a class="btn btn-ghost" href="@publicPath">@Html.Icon("globe") See my public garden</a>
+        </div>
+
+        <div class="quick">
+            <span class="quick-label">Jump to</span>
+            <a class="round-btn" asp-controller="Courses" asp-action="Index" title="My courses" aria-label="My courses">@Html.Icon("book")</a>
+            <a class="round-btn" asp-controller="Projects" asp-action="Index" title="My projects" aria-label="My projects">@Html.Icon("sprout")</a>
+            <a class="round-btn" asp-controller="Auth" asp-action="Profile" title="My profile" aria-label="My profile">@Html.Icon("user")</a>
+            <a class="round-btn" asp-controller="Explore" asp-action="Index" title="Explore other gardens" aria-label="Explore other gardens">@Html.Icon("compass")</a>
+        </div>
+    </div>
+
+    <aside class="hero-side">
+        <div class="garden-stats" role="group" aria-label="Your garden at a glance">
+            <div><strong>@Model.Courses.Count</strong><span>Courses</span></div>
+            <div><strong>@Model.Projects.Count</strong><span>Projects</span></div>
+            <div><strong>@Model.PhotoCount</strong><span>Photos</span></div>
+        </div>
+
+        <div class="deck" data-deck>
+            <div class="strip" role="list">
+                @if (featured.Count > 0)
+                {
+                    for (var i = 0; i < featured.Count; i++)
+                    {
+                        var p = featured[i];
+                        <a class="tile@(i == 0 ? " is-active" : "")" role="listitem" data-tile
+                           asp-controller="Explore" asp-action="ProjectDetails" asp-route-username="@me.Username" asp-route-id="@p.ProjectId">
+                            <img src="@Url.Content(Ui.CoverOf(p))" alt="" loading="@(i == 0 ? "eager" : "lazy")" onerror="this.removeAttribute('onerror');this.src='@Url.Content(Ui.Fallback(p.ProjectId))'" />
+                            <span class="tile-num">@((i + 1).ToString("00"))</span>
+                            <span class="tile-info">
+                                <span class="chip chip-soft">@p.CourseCode</span>
+                                <strong>@p.Title</strong>
+                                <span class="tile-go">Open @Html.Icon("arrow-up-right")</span>
+                            </span>
+                        </a>
+                    }
+                }
+                else
+                {
+                    for (var i = 0; i < starters.Length; i++)
+                    {
+                        var s = starters[i];
+                        <a class="tile@(i == 0 ? " is-active" : "")" role="listitem" data-tile asp-controller="@s.Ctl" asp-action="@s.Act">
+                            <img src="~/img/covers/cover-@(s.Cover).webp" alt="" />
+                            <span class="tile-num">@((i + 1).ToString("00"))</span>
+                            <span class="tile-info">
+                                <span class="chip chip-soft">@s.Tag</span>
+                                <strong>@s.Title</strong>
+                                <span class="tile-go">Start @Html.Icon("arrow-up-right")</span>
+                            </span>
+                        </a>
+                    }
+                }
+            </div>
+
+            <div class="deck-controls">
+                <div class="diamonds">
+                    @for (var i = 0; i < tileCount; i++)
+                    {
+                        <button type="button" class="diamond@(i == 0 ? " is-active" : "")" data-deck-dot aria-label="Show card @(i + 1)"></button>
+                    }
+                    <span class="deck-count"><span data-deck-now>01</span> <small>/ @tileCount.ToString("00")</small></span>
+                </div>
+                <div class="deck-arrows">
+                    <button type="button" class="round-btn" data-deck-prev aria-label="Previous card">@Html.Icon("arrow-left")</button>
+                    <button type="button" class="round-btn" data-deck-next aria-label="Next card">@Html.Icon("arrow-right")</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<div class="page">
+    <section class="sheet" aria-labelledby="home-courses">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">My courses</p>
+                <h2 id="home-courses">What I'm <em class="fill-text">learning</em></h2>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost btn-sm" asp-controller="Courses" asp-action="Index">All courses @Html.Icon("arrow-right")</a>
+                <a class="btn btn-lime btn-sm" asp-controller="Courses" asp-action="Create">@Html.Icon("plus") Add course</a>
+            </div>
+        </div>
+
+        @if (Model.Courses.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("book")</span>
+                <h3>Your first course is waiting</h3>
+                <p>Every project grows inside a course. Plant one and your garden begins.</p>
+                <a class="btn btn-lime" asp-controller="Courses" asp-action="Create">@Html.Icon("plus") Add my first course</a>
+            </div>
+        }
+        else
+        {
+            <div class="grid-cards">
+                @foreach (var c in Model.Courses.Take(3))
+                {
+                    <partial name="_CourseCard" model="new CourseCardVm(c, me.Username, true)" />
+                }
+            </div>
+        }
+    </section>
+
+    <section class="sheet" aria-labelledby="home-projects">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">My projects</p>
+                <h2 id="home-projects">Latest <em class="fill-text">blooms</em></h2>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost btn-sm" asp-controller="Projects" asp-action="Index">All projects @Html.Icon("arrow-right")</a>
+                <a class="btn btn-lime btn-sm" asp-controller="Projects" asp-action="Create">@Html.Icon("plus") Add project</a>
+            </div>
+        </div>
+
+        @if (Model.Projects.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("sprout")</span>
+                <h3>Something beautiful is growing</h3>
+                <p>@(Model.Courses.Count == 0 ? "Add a course first, then plant your first project inside it." : "Add a project with a few photos and it will appear here and on your public page.")</p>
+                <a class="btn btn-lime" asp-controller="Projects" asp-action="Create">@Html.Icon("plus") Add my first project</a>
+            </div>
+        }
+        else
+        {
+            <div class="grid-cards">
+                @foreach (var p in Model.Projects.Take(3))
+                {
+                    <partial name="_ProjectCard" model="new ProjectCardVm(p, true)" />
+                }
+            </div>
+        }
+    </section>
+
+    <section class="share-band" aria-labelledby="home-share">
+        <div>
+            <h2 id="home-share">Your garden is open to visitors</h2>
+            <p>Anyone with this link can look at your courses and projects. They can't edit anything &mdash; only you can, after you sign in.</p>
+        </div>
+        <div class="share-link">
+            <code>@publicPath</code>
+            <button type="button" class="btn btn-lime btn-sm" data-copy="@publicPath">@Html.Icon("copy") Copy link</button>
+            <a class="btn btn-glass btn-sm" href="@publicPath">@Html.Icon("eye") Preview</a>
+        </div>
+    </section>
+</div>

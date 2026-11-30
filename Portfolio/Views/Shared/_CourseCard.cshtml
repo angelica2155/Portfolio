@@ -1,0 +1,41 @@
+@model CourseCardVm
+@{
+    var c = Model.Course;
+    var term = Ui.Term(c);
+}
+<article class="card course-card">
+    <div class="card-body">
+        <div class="course-top">
+            <span class="chip">@c.Code</span>
+            @if (term.Length > 0)
+            {
+                <span class="muted small">@term</span>
+            }
+        </div>
+        <h3><a asp-controller="Explore" asp-action="CourseDetails" asp-route-username="@Model.Username" asp-route-id="@c.CourseId">@c.Name</a></h3>
+        <p class="clamp-3">@(string.IsNullOrWhiteSpace(c.Description) ? "A course growing in the garden." : c.Description)</p>
+    </div>
+
+    <div class="card-foot">
+        @if (Model.Actions)
+        {
+            <a class="meta" asp-controller="Projects" asp-action="Index" asp-route-courseId="@c.CourseId" title="See the projects in this course">
+                <span>@Html.Icon("sprout") @Ui.Plural(c.ProjectCount, "project", "projects")</span>
+            </a>
+            <div class="card-actions">
+                <a class="icon-btn" asp-controller="Explore" asp-action="CourseDetails" asp-route-username="@Model.Username" asp-route-id="@c.CourseId" title="View as a visitor" aria-label="View @c.Code as a visitor">@Html.Icon("eye")</a>
+                <a class="icon-btn" asp-controller="Courses" asp-action="Edit" asp-route-id="@c.CourseId" title="Edit course" aria-label="Edit @c.Code">@Html.Icon("pencil")</a>
+                <form asp-controller="Courses" asp-action="Delete" asp-route-id="@c.CourseId" method="post"
+                      data-confirm="@($"Remove {c.Code} from your garden? A course can only be removed when it has no projects.")"
+                      data-confirm-title="Remove this course?" data-confirm-ok="Yes, remove it">
+                    <button type="submit" class="icon-btn is-danger" title="Delete course" aria-label="Delete @c.Code">@Html.Icon("trash")</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <span class="meta"><span>@Html.Icon("sprout") @Ui.Plural(c.ProjectCount, "project", "projects")</span></span>
+            <a class="link-arrow" asp-controller="Explore" asp-action="CourseDetails" asp-route-username="@Model.Username" asp-route-id="@c.CourseId">Open @Html.Icon("arrow-up-right")</a>
+        }
+    </div>
+</article>

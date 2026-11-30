@@ -1,0 +1,25 @@
+@model int
+@{
+    ViewData["Title"] = "Page not found";
+    ViewData["Scene"] = "mist";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+}
+
+<div class="page">
+    <section class="sheet lost">
+        <p class="lost-code" aria-hidden="true"><span class="fill-text">404</span></p>
+        <h1>This path leads nowhere</h1>
+        <p>The page you were looking for has wandered off, or it never grew here. Let's find your way back to the garden.</p>
+        <div class="hero-cta">
+            @if (isAuth)
+            {
+                <a class="btn btn-lime" asp-controller="Home" asp-action="Index">@Html.Icon("home") Back home</a>
+            }
+            else
+            {
+                <a class="btn btn-lime" asp-controller="Auth" asp-action="Login">@Html.Icon("login") Sign in</a>
+            }
+            <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") Explore gardens</a>
+        </div>
+    </section>
+</div>

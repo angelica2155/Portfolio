@@ -1,0 +1,77 @@
+@model EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit profile";
+    ViewData["Scene"] = "dawn";
+
+    var letter = string.IsNullOrWhiteSpace(Model.FullName) ? "?" : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+    var photo = Ui.SafeImage(Model.ProfileImageUrl);
+}
+
+<div class="page page--narrow">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Auth" asp-action="Profile">Profile</a> @Html.Icon("chevron-right") <span aria-current="page">Edit</span>
+    </nav>
+
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">About you</p>
+            <h1>Edit your <em>profile</em></h1>
+            <p class="lead">This is what visitors see at the top of your public page. Your email always stays private.</p>
+        </div>
+    </header>
+
+    <section class="sheet">
+        <form asp-controller="Auth" asp-action="EditProfile" method="post" novalidate="novalidate">
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="avatar-edit">
+                <span class="avatar" data-avatar-preview data-letter="@letter">
+                    @if (photo is not null)
+                    {
+                        <img src="@photo" alt="" />
+                    }
+                    else
+                    {
+                        @letter
+                    }
+                </span>
+                <p class="hint">Paste a link to a picture of you below and the preview changes. Leave it empty to show your initial.</p>
+            </div>
+
+            <div class="field">
+                <label asp-for="ProfileImageUrl"></label>
+                <input asp-for="ProfileImageUrl" class="input" placeholder="https://example.com/me.jpg" data-avatar-source />
+                <span asp-validation-for="ProfileImageUrl" class="field-error"></span>
+            </div>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label asp-for="FullName"></label>
+                    <input asp-for="FullName" class="input" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" class="input" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="Bio"></label>
+                <textarea asp-for="Bio" class="textarea" rows="5" maxlength="500" placeholder="A few words about you, what you study and what you love making."></textarea>
+                <span class="counter" data-counter="Bio" data-max="500"></span>
+                <span asp-validation-for="Bio" class="field-error"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-lime">@Html.Icon("check") Save changes</button>
+                <a class="btn btn-ghost" asp-controller="Auth" asp-action="Profile">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

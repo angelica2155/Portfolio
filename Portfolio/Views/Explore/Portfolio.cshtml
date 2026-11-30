@@ -1,0 +1,150 @@
+@model PortfolioViewModel
+@{
+    var owner = Model.Owner;
+    ViewData["Title"] = owner.FullName;
+    ViewData["Scene"] = "mist";
+
+    var photo = Ui.SafeImage(owner.ProfileImageUrl);
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var publicPath = Url.Action("Portfolio", "Explore", new { username = owner.Username })!;
+}
+
+<div class="page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Explore" asp-action="Index">Explore</a> @Html.Icon("chevron-right") <span aria-current="page">@owner.FullName</span>
+    </nav>
+
+    <section class="profile-head" aria-label="Gardener">
+        <span class="avatar">
+            @if (photo is not null)
+            {
+                <img src="@photo" alt="Profile picture of @owner.FullName" />
+            }
+            else
+            {
+                @owner.Initial
+            }
+        </span>
+
+        <div>
+            <p class="eyebrow">@(Model.IsOwner ? "Your public page" : "Gardener")</p>
+            <h1 class="profile-name">@owner.FullName</h1>
+            <p class="handle">@@@owner.Username</p>
+            <p class="profile-bio">@(string.IsNullOrWhiteSpace(owner.Bio) ? (Model.IsOwner ? "You have not written a bio yet. Add one from Edit profile so visitors can get to know you." : "Still growing their story.") : owner.Bio)</p>
+            <div class="stat-row">
+                <span class="stat-pill"><b>@owner.CourseCount</b> @(owner.CourseCount == 1 ? "Course" : "Courses")</span>
+                <span class="stat-pill"><b>@owner.ProjectCount</b> @(owner.ProjectCount == 1 ? "Project" : "Projects")</span>
+                <span class="stat-pill">Since @owner.CreatedAt.ToString("MMM yyyy")</span>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            @if (Model.IsOwner)
+            {
+                <a class="btn btn-lime" asp-controller="Auth" asp-action="EditProfile">@Html.Icon("pencil") Edit profile</a>
+            }
+            <button type="button" class="btn @(Model.IsOwner ? "btn-ghost" : "btn-lime")" data-copy="@publicPath">@Html.Icon("copy") Copy link</button>
+            @if (!Model.IsOwner)
+            {
+                <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") More gardens</a>
+            }
+        </div>
+    </section>
+
+    @if (Model.IsOwner)
+    {
+        <div class="notice" role="note">
+            @Html.Icon("eye")
+            <span>This is how visitors see your garden. They can look around, but only you can edit it.</span>
+            <span class="notice-actions">
+                <a class="btn btn-dark btn-sm" asp-controller="Courses" asp-action="Index">@Html.Icon("book") Manage courses</a>
+                <a class="btn btn-dark btn-sm" asp-controller="Projects" asp-action="Index">@Html.Icon("sprout") Manage projects</a>
+            </span>
+        </div>
+    }
+    else
+    {
+        <div class="notice notice--soft" role="note">
+            @Html.Icon("eye")
+            <span>You are visiting as @(isAuth ? "a gardener" : "a guest"). Everything here is view-only: only @owner.FirstName can change it.</span>
+            @if (!isAuth)
+            {
+                <span class="notice-actions"><a class="btn btn-lime btn-sm" asp-controller="Auth" asp-action="Register">Grow your own</a></span>
+            }
+        </div>
+    }
+
+    <section class="sheet" aria-labelledby="pf-courses">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Courses</p>
+                <h2 id="pf-courses">@(Model.IsOwner ? "My" : owner.FirstName + "'s") <em class="fill-text">courses</em></h2>
+            </div>
+            @if (Model.IsOwner)
+            {
+                <a class="btn btn-lime btn-sm" asp-controller="Courses" asp-action="Create">@Html.Icon("plus") Add course</a>
+            }
+        </div>
+
+        @if (Model.Courses.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("book")</span>
+                <h3>No courses yet</h3>
+                <p>@(Model.IsOwner ? "Add your first course and it will show up here." : owner.FirstName + " hasn't planted any courses yet.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid-cards">
+                @foreach (var c in Model.Courses)
+                {
+                    <partial name="_CourseCard" model="new CourseCardVm(c, owner.Username, Model.IsOwner)" />
+                }
+            </div>
+        }
+    </section>
+
+    <section class="sheet" aria-labelledby="pf-projects">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Projects</p>
+                <h2 id="pf-projects">@(Model.IsOwner ? "My" : owner.FirstName + "'s") <em class="fill-text">projects</em></h2>
+            </div>
+            @if (Model.IsOwner)
+            {
+                <a class="btn btn-lime btn-sm" asp-controller="Projects" asp-action="Create">@Html.Icon("plus") Add project</a>
+            }
+        </div>
+
+        @if (Model.Projects.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("sprout")</span>
+                <h3>Nothing has bloomed yet</h3>
+                <p>@(Model.IsOwner ? "Add a project and it will appear here for everyone to see." : owner.FirstName + " hasn't shared any projects yet. Check back soon.")</p>
+            </div>
+        }
+        else
+        {
+            @if (Model.Courses.Count > 1)
+            {
+                <div class="filters" role="group" aria-label="Filter projects by course" data-filter-group="#pf-grid">
+                    <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
+                    @foreach (var c in Model.Courses.Where(c => Model.Projects.Any(p => p.CourseId == c.CourseId)))
+                    {
+                        <button type="button" class="filter" data-filter="@c.Code" aria-pressed="false">@c.Code</button>
+                    }
+                </div>
+            }
+
+            <div class="grid-cards" id="pf-grid">
+                @foreach (var p in Model.Projects)
+                {
+                    <partial name="_ProjectCard" model="new ProjectCardVm(p, Model.IsOwner)" />
+                }
+            </div>
+            <p class="hint center" data-filter-empty hidden>No projects in this course yet.</p>
+        }
+    </section>
+</div>

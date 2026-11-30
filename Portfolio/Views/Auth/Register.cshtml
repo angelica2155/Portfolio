@@ -1,0 +1,78 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Join the garden";
+    ViewData["Scene"] = "noon";
+}
+
+<section class="auth">
+    <div class="auth-card auth-card--wide">
+        <span class="auth-emblem"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-sprout-mark" /></svg></span>
+
+        <h1>Join the garden</h1>
+        <p class="auth-sub">Plant your courses and projects, then share one calm public page with everyone.</p>
+
+        <form asp-controller="Auth" asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="grid-2">
+                <div class="pill-field span-2">
+                    <label asp-for="FullName"></label>
+                    <div class="pill-box">
+                        <span class="pf-icon">@Html.Icon("user")</span>
+                        <input asp-for="FullName" class="input" autocomplete="name" placeholder="Your full name" autofocus />
+                    </div>
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+
+                <div class="pill-field">
+                    <label asp-for="Username"></label>
+                    <div class="pill-box">
+                        <span class="pf-icon">@Html.Icon("leaf")</span>
+                        <input asp-for="Username" class="input" autocomplete="username" placeholder="e.g. angelica" />
+                    </div>
+                    <span asp-validation-for="Username" class="field-error"></span>
+                </div>
+
+                <div class="pill-field">
+                    <label asp-for="Email"></label>
+                    <div class="pill-box">
+                        <span class="pf-icon">@Html.Icon("mail")</span>
+                        <input asp-for="Email" class="input" autocomplete="email" placeholder="you@example.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+
+                <div class="pill-field">
+                    <label asp-for="Password"></label>
+                    <div class="pill-box">
+                        <span class="pf-icon">@Html.Icon("lock")</span>
+                        <input asp-for="Password" class="input has-toggle" autocomplete="new-password" placeholder="At least 8 characters" />
+                        <button type="button" class="pf-toggle" data-toggle-password="Password" aria-pressed="false" aria-label="Show password">
+                            @Html.Icon("eye", "on")@Html.Icon("eye-off", "off")
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+
+                <div class="pill-field">
+                    <label asp-for="ConfirmPassword"></label>
+                    <div class="pill-box">
+                        <span class="pf-icon">@Html.Icon("lock")</span>
+                        <input asp-for="ConfirmPassword" class="input" autocomplete="new-password" placeholder="Type it once more" />
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+            </div>
+
+            <p class="hint center">Your public page will live at <span class="url-hint">/u/your-username</span>. Your email is never shown to visitors.</p>
+
+            <button type="submit" class="btn btn-lime btn-block mt-2">Create my garden @Html.Icon("arrow-right")</button>
+        </form>
+
+        <p class="auth-note">Already a gardener? <a asp-controller="Auth" asp-action="Login">Sign in</a> &middot; <a asp-controller="Explore" asp-action="Index">Browse as visitor</a></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

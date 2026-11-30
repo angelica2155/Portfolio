@@ -1,0 +1,34 @@
+@model Project
+@{
+    ViewData["Title"] = "Edit project";
+    ViewData["Scene"] = "mist";
+}
+
+<div class="page page--narrow">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Projects" asp-action="Index">Projects</a> @Html.Icon("chevron-right") <span aria-current="page">Edit project</span>
+    </nav>
+
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">Project details</p>
+            <h1>Tend <em>@(string.IsNullOrWhiteSpace(Model.Title) ? "your project" : Model.Title)</em></h1>
+            <p class="lead">Changes appear on your public page straight away.</p>
+        </div>
+        @if (Model.ProjectId > 0 && !string.IsNullOrWhiteSpace(Model.OwnerUsername))
+        {
+            <div class="page-actions">
+                <a class="btn btn-ghost" asp-controller="Explore" asp-action="ProjectDetails" asp-route-username="@Model.OwnerUsername" asp-route-id="@Model.ProjectId">@Html.Icon("eye") View as a visitor</a>
+            </div>
+        }
+    </header>
+
+    <section class="sheet">
+        <partial name="_ProjectForm" model="Model" />
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/project-form.js" asp-append-version="true"></script>
+}

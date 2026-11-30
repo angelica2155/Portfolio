@@ -1,0 +1,31 @@
+@model int
+@{
+    ViewData["Title"] = "Something went wrong";
+    ViewData["Scene"] = "mist";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var message = Model switch
+    {
+        401 or 403 => "You don't have permission to open this page. Gardeners can only open their own tools.",
+        400 => "That request didn't look quite right. Please go back and try again.",
+        _ => "Something went wrong on our side. Please try again in a moment."
+    };
+}
+
+<div class="page">
+    <section class="sheet lost">
+        <p class="lost-code" aria-hidden="true"><span class="fill-text">@Model</span></p>
+        <h1>Hmm, that didn't grow</h1>
+        <p>@message</p>
+        <div class="hero-cta">
+            @if (isAuth)
+            {
+                <a class="btn btn-lime" asp-controller="Home" asp-action="Index">@Html.Icon("home") Back home</a>
+            }
+            else
+            {
+                <a class="btn btn-lime" asp-controller="Auth" asp-action="Login">@Html.Icon("login") Sign in</a>
+            }
+            <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") Explore gardens</a>
+        </div>
+    </section>
+</div>

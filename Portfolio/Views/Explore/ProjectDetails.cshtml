@@ -1,0 +1,166 @@
+@model ProjectDetailsViewModel
+@{
+    var owner = Model.Owner;
+    var project = Model.Project;
+    ViewData["Title"] = project.Title;
+    ViewData["Scene"] = "noon";
+
+    var ownerPhoto = Ui.SafeImage(owner.ProfileImageUrl);
+    var pictures = project.Images
+        .Select(i => new { i.Caption, Url = Ui.SafeImage(i.PublicUrl) })
+        .Where(i => i.Url is not null)
+        .ToList();
+    var links = project.Links.Where(l => LinkHelper.IsSafe(l.Url)).ToList();
+    var hasVideo = LinkHelper.IsSafe(project.VideoUrl);
+}
+
+<div class="page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Explore" asp-action="Index">Explore</a> @Html.Icon("chevron-right")
+        <a asp-controller="Explore" asp-action="Portfolio" asp-route-username="@owner.Username">@owner.FullName</a> @Html.Icon("chevron-right")
+        <a asp-controller="Explore" asp-action="CourseDetails" asp-route-username="@owner.Username" asp-route-id="@project.CourseId">@project.CourseCode</a> @Html.Icon("chevron-right")
+        <span aria-current="page">@project.Title</span>
+    </nav>
+
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">Project &middot; @project.CourseCode</p>
+            <h1>@project.Title</h1>
+            <div class="stat-row mt-1">
+                <a class="stat-pill" asp-controller="Explore" asp-action="CourseDetails" asp-route-username="@owner.Username" asp-route-id="@project.CourseId">@Html.Icon("book") @project.CourseName</a>
+                @if (project.CompletedDate.HasValue)
+                {
+                    <span class="stat-pill">@Html.Icon("calendar") @project.CompletedDate.Value.ToString("MMMM d, yyyy")</span>
+                }
+            </div>
+        </div>
+
+        <a class="owner-chip" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@owner.Username">
+            <span class="avatar">
+                @if (ownerPhoto is not null)
+                {
+                    <img src="@ownerPhoto" alt="" />
+                }
+                else
+                {
+                    @owner.Initial
+                }
+            </span>
+            <span><small>Grown by</small>@owner.FullName</span>
+        </a>
+    </header>
+
+    @if (Model.IsOwner)
+    {
+        <div class="notice" role="note">
+            @Html.Icon("eye")
+            <span>This is your project. Visitors see this page without the edit buttons.</span>
+            <span class="notice-actions">
+                <a class="btn btn-dark btn-sm" asp-controller="Projects" asp-action="Edit" asp-route-id="@project.ProjectId">@Html.Icon("pencil") Edit project</a>
+                <form class="inline-form" asp-controller="Projects" asp-action="Delete" asp-route-id="@project.ProjectId" method="post"
+                      data-confirm="@($"\"{project.Title}\" and its photos will be removed from your garden for good.")"
+                      data-confirm-title="Remove this project?" data-confirm-ok="Yes, remove it">
+                    <button type="submit" class="btn btn-danger btn-sm">@Html.Icon("trash") Delete</button>
+                </form>
+            </span>
+        </div>
+    }
+
+    <div class="detail-grid">
+        <div>
+            @if (pictures.Count > 0)
+            {
+                <section class="sheet" aria-labelledby="pd-gallery">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Gallery</p>
+                            <h2 id="pd-gallery">Memories in <em class="fill-text">bloom</em></h2>
+                        </div>
+                        <span class="muted small">Tap a photo to enlarge it</span>
+                    </div>
+                    <div class="gallery">
+                        @foreach (var pic in pictures)
+                        {
+                            <a class="gallery-item" href="@pic.Url" data-lightbox="project" data-alt="@(pic.Caption ?? project.Title)" data-caption="@pic.Caption" aria-label="Open photo: @(pic.Caption ?? project.Title)">
+                                <img src="@pic.Url" alt="@(pic.Caption ?? project.Title)" loading="lazy" onerror="this.style.display='none'" />
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
+
+            <section class="sheet" aria-labelledby="pd-story">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">The story</p>
+                        <h2 id="pd-story">About this <em class="fill-text">project</em></h2>
+                    </div>
+                </div>
+                <p class="prose">@(string.IsNullOrWhiteSpace(project.Description) ? "This project is part of my learning journey." : project.Description)</p>
+            </section>
+        </div>
+
+        <aside>
+            <section class="sheet" aria-labelledby="pd-facts">
+                <div class="section-head"><h2 id="pd-facts">At a glance</h2></div>
+                <ul class="facts">
+                    <li>
+                        <span class="fact-icon">@Html.Icon("book")</span>
+                        <span>
+                            <span class="fact-label">Course</span>
+                            <a class="fact-value" asp-controller="Explore" asp-action="CourseDetails" asp-route-username="@owner.Username" asp-route-id="@project.CourseId">@project.CourseCode &middot; @project.CourseName</a>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="fact-icon">@Html.Icon("calendar")</span>
+                        <span><span class="fact-label">Completed</span><span class="fact-value">@(project.CompletedDate.HasValue ? project.CompletedDate.Value.ToString("MMMM d, yyyy") : "Still growing")</span></span>
+                    </li>
+                    <li>
+                        <span class="fact-icon">@Html.Icon("image")</span>
+                        <span><span class="fact-label">Photos</span><span class="fact-value">@pictures.Count</span></span>
+                    </li>
+                </ul>
+
+                @if (hasVideo)
+                {
+                    <a class="btn btn-lime btn-block mt-3" href="@project.VideoUrl" target="_blank" rel="noopener noreferrer">@Html.Icon("play") Watch the project video</a>
+                }
+            </section>
+
+            @if (links.Count > 0)
+            {
+                <section class="sheet" aria-labelledby="pd-links">
+                    <div class="section-head"><h2 id="pd-links">Explore more</h2></div>
+                    <div class="link-list">
+                        @foreach (var link in links)
+                        {
+                            var platform = LinkHelper.Platform(link.Url);
+                            <a class="link-pill @LinkHelper.Css(platform)" href="@link.Url" target="_blank" rel="noopener noreferrer">
+                                @(string.IsNullOrWhiteSpace(link.Label) ? platform : link.Label) @Html.Icon("arrow-up-right")
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
+        </aside>
+    </div>
+
+    @if (Model.More.Count > 0)
+    {
+        <section class="sheet" aria-labelledby="pd-more">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Keep wandering</p>
+                    <h2 id="pd-more">More from @owner.FirstName</h2>
+                </div>
+                <a class="btn btn-ghost btn-sm" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@owner.Username">Whole garden @Html.Icon("arrow-right")</a>
+            </div>
+            <div class="grid-cards">
+                @foreach (var other in Model.More)
+                {
+                    <partial name="_ProjectCard" model="new ProjectCardVm(other, Model.IsOwner)" />
+                }
+            </div>
+        </section>
+    }
+</div>

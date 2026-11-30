@@ -1,0 +1,91 @@
+@model Project
+
+<form method="post" enctype="multipart/form-data" id="projectForm" novalidate="novalidate">
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="ProjectId" />
+
+    <div class="field">
+        <label asp-for="CourseId">Course</label>
+        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="select">
+            <option value="">Choose one of your courses</option>
+        </select>
+        <span asp-validation-for="CourseId" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="input" placeholder="Give your project a name" maxlength="150" />
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="textarea" rows="6" placeholder="What did you make, and what did you learn while making it?"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+
+    <div class="grid-2">
+        <div class="field">
+            <label asp-for="CompletedDate"></label>
+            <input asp-for="CompletedDate" type="date" class="input" />
+            <span asp-validation-for="CompletedDate" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="VideoUrl"></label>
+            <input asp-for="VideoUrl" class="input" placeholder="https://www.youtube.com/watch?v=..." />
+            <span asp-validation-for="VideoUrl" class="field-error"></span>
+        </div>
+    </div>
+
+    @* ---------- PHOTOS (the ids below are used by project-form.js) ---------- *@
+    <div class="field">
+        <span class="label">Photos</span>
+
+        @if (Model.Images.Any())
+        {
+            <div class="existing-images">
+                @foreach (var img in Model.Images)
+                {
+                    <label class="existing-image">
+                        <img src="@img.PublicUrl" alt="Current photo" loading="lazy" onerror="this.classList.add('is-broken')" />
+                        <span class="existing-image-remove">
+                            <input type="checkbox" name="RemoveImageIds" value="@img.ImageId" /> Remove
+                        </span>
+                    </label>
+                }
+            </div>
+        }
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button"
+             aria-label="Add photos: drag and drop, or press Enter to choose files">
+            <div class="dropzone-icon">@Html.Icon("image")</div>
+            <p><strong>Drag &amp; drop photos here</strong></p>
+            <p>or <span class="dropzone-browse">browse your files</span></p>
+            <small>JPG, PNG, GIF or WebP &middot; up to 10 MB each &middot; max 10 at a time</small>
+        </div>
+        <input type="file" id="imageFiles" name="imageFiles" hidden
+               accept="image/png,image/jpeg,image/gif,image/webp" multiple />
+
+        <div id="dropzoneMsg" role="alert"></div>
+        <div id="previewGrid" class="preview-grid"></div>
+    </div>
+
+    <div class="field">
+        <label asp-for="ImageUrls"></label>
+        <textarea asp-for="ImageUrls" class="textarea" rows="2" placeholder="https://example.com/image1.jpg"></textarea>
+        <p class="hint">Optional. The link must point straight to the image file. A Google Drive or Instagram page link will not show as a picture, so upload the photo above instead.</p>
+    </div>
+
+    @* ---------- LINKS ---------- *@
+    <div class="field">
+        <label asp-for="LinksText"></label>
+        <textarea asp-for="LinksText" class="textarea" rows="4"
+                  placeholder="https://www.youtube.com/watch?v=...&#10;https://www.facebook.com/...&#10;https://www.instagram.com/p/...&#10;https://drive.google.com/file/d/..."></textarea>
+        <p class="hint">YouTube, Facebook, Instagram, Google Drive or any web address. They appear as clickable buttons on the project page. For Drive files, set sharing to &ldquo;Anyone with the link&rdquo; so visitors can open them.</p>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-lime">@Html.Icon("check") Save project</button>
+        <a class="btn btn-ghost" asp-controller="Projects" asp-action="Index">Cancel</a>
+    </div>
+</form>

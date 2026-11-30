@@ -1,0 +1,27 @@
+@model Course
+@{
+    ViewData["Title"] = "Edit course";
+    ViewData["Scene"] = "noon";
+}
+
+<div class="page page--narrow">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Courses" asp-action="Index">Courses</a> @Html.Icon("chevron-right") <span aria-current="page">Edit course</span>
+    </nav>
+
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">Course details</p>
+            <h1>Tend <em>@(string.IsNullOrWhiteSpace(Model.Code) ? "your course" : Model.Code)</em></h1>
+            <p class="lead">Update the details visitors see on your public page.</p>
+        </div>
+    </header>
+
+    <section class="sheet">
+        <partial name="_CourseForm" model="Model" />
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

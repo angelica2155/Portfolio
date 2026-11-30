@@ -1,0 +1,58 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["Scene"] = "mist";
+    var returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<section class="auth">
+    <div class="auth-card">
+        <span class="auth-emblem"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-sprout-mark" /></svg></span>
+
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Sign in to tend your garden of courses and projects.</p>
+
+        <form asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="pill-field">
+                <label asp-for="Username"></label>
+                <div class="pill-box">
+                    <span class="pf-icon">@Html.Icon("user")</span>
+                    <input asp-for="Username" class="input" autocomplete="username" placeholder="Username or email" autofocus />
+                </div>
+                <span asp-validation-for="Username" class="field-error"></span>
+            </div>
+
+            <div class="pill-field">
+                <label asp-for="Password"></label>
+                <div class="pill-box">
+                    <span class="pf-icon">@Html.Icon("lock")</span>
+                    <input asp-for="Password" class="input has-toggle" autocomplete="current-password" placeholder="Your password" />
+                    <button type="button" class="pf-toggle" data-toggle-password="Password" aria-pressed="false" aria-label="Show password">
+                        @Html.Icon("eye", "on")@Html.Icon("eye-off", "off")
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <div class="auth-row">
+                <label class="check"><input asp-for="RememberMe" /> Keep me signed in</label>
+            </div>
+
+            <button type="submit" class="btn btn-lime btn-block">Sign in @Html.Icon("arrow-right")</button>
+        </form>
+
+        <div class="auth-or"><span>or</span></div>
+
+        <div class="auth-links">
+            <a class="btn btn-ghost" asp-controller="Explore" asp-action="Index">@Html.Icon("compass") Browse as visitor</a>
+            <a class="btn btn-ghost" asp-controller="Auth" asp-action="Register">@Html.Icon("sprout") Create account</a>
+        </div>
+        <p class="auth-note">Visitors can look at portfolios, but only their owners can edit them.</p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

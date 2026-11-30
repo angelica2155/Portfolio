@@ -1,0 +1,161 @@
+﻿@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var route = ViewContext.RouteData.Values;
+    var ctl = route["controller"]?.ToString() ?? "";
+    var act = route["action"]?.ToString() ?? "";
+
+    var scene = ViewData["Scene"] as string ?? "dawn";
+    var pageTitle = ViewData["Title"] as string;
+
+    var onHome = ctl == "Home" && act == "Index";
+    var onAbout = ctl == "Home" && act == "About";
+    var onCourses = ctl == "Courses";
+    var onProjects = ctl == "Projects";
+    var onProfile = ctl == "Auth" && (act == "Profile" || act == "EditProfile");
+    var onExplore = ctl == "Explore";
+    var onLogin = ctl == "Auth" && act == "Login";
+    var onRegister = ctl == "Auth" && act == "Register";
+
+    string Cls(bool on) => on ? "nav-link is-active" : "nav-link";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#cfe9da" />
+    <meta name="description" content="Angelica's Garden: a calm place to grow and share your courses and projects." />
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "Angelica's Garden" : pageTitle + " · Angelica's Garden")</title>
+
+    <link rel="icon" href="~/img/leaf.svg" type="image/svg+xml" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="preload" href="~/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="scene-@scene">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_Icons" />
+
+    <div class="scene" aria-hidden="true"></div>
+    <div class="leaves" aria-hidden="true">
+        @for (var i = 0; i < 12; i++)
+        {
+            var x = (i * 83 + 7) % 100;
+            var size = 14 + (i * 7) % 16;
+            var dur = 18 + (i * 5) % 14;
+            var delay = -((i * 37) % 30);
+            var sway = (i % 2 == 0 ? 1 : -1) * (40 + (i * 13) % 90);
+            <span class="leaf" style="--x:@(x)%;--s:@(size)px;--d:@(dur)s;--delay:@(delay)s;--sway:@(sway)px"></span>
+        }
+    </div>
+
+    <div class="shell">
+        <header class="topbar">
+            <a class="brand" asp-controller="@(isAuth ? "Home" : "Auth")" asp-action="@(isAuth ? "Index" : "Login")">
+                <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="23" fill="#d7f58f" stroke="#fff" stroke-width="2" />
+                    <use href="#i-sprout-mark" />
+                </svg>
+                <span>Angelica's <b>Garden</b></span>
+            </a>
+
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu" data-nav-toggle>
+                @Html.Icon("menu")
+            </button>
+
+            <nav class="nav" id="site-nav" aria-label="Main">
+                @if (isAuth)
+                {
+                    <a class="@Cls(onHome)" asp-controller="Home" asp-action="Index" aria-current="@(onHome ? "page" : null)">Home</a>
+                    <a class="@Cls(onCourses)" asp-controller="Courses" asp-action="Index" aria-current="@(onCourses ? "page" : null)">Courses</a>
+                    <a class="@Cls(onProjects)" asp-controller="Projects" asp-action="Index" aria-current="@(onProjects ? "page" : null)">Projects</a>
+                    <a class="@Cls(onProfile)" asp-controller="Auth" asp-action="Profile" aria-current="@(onProfile ? "page" : null)">Profile</a>
+                    <a class="@Cls(onAbout)" asp-controller="Home" asp-action="About" aria-current="@(onAbout ? "page" : null)">About</a>
+                    <a class="@Cls(onExplore)" asp-controller="Explore" asp-action="Index" aria-current="@(onExplore ? "page" : null)">Explore</a>
+                    <div class="nav-cta">
+                        <form asp-controller="Auth" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-dark btn-sm">@Html.Icon("logout") Logout</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <a class="@Cls(onExplore)" asp-controller="Explore" asp-action="Index" aria-current="@(onExplore ? "page" : null)">Explore</a>
+                    <a class="@Cls(onAbout)" asp-controller="Home" asp-action="About" aria-current="@(onAbout ? "page" : null)">About</a>
+                    <a class="@Cls(onLogin)" asp-controller="Auth" asp-action="Login" aria-current="@(onLogin ? "page" : null)">Login</a>
+                    <div class="nav-cta">
+                        <a class="btn btn-lime btn-sm" asp-controller="Auth" asp-action="Register">Join the garden @Html.Icon("arrow-right")</a>
+                    </div>
+                }
+            </nav>
+        </header>
+
+        @if (TempData["Success"] is string okMessage)
+        {
+            <div class="flash-wrap"><div class="flash flash-ok" role="status">@Html.Icon("check") <span>@okMessage</span></div></div>
+        }
+        @if (TempData["Error"] is string errMessage)
+        {
+            <div class="flash-wrap"><div class="flash flash-err" role="alert">@Html.Icon("alert") <span>@errMessage</span></div></div>
+        }
+
+        <main id="main">
+            @RenderBody()
+        </main>
+
+        <footer class="foot">
+            <div class="foot-inner">
+                <span class="foot-brand">Angelica's Garden</span>
+                <nav class="foot-nav" aria-label="Footer">
+                    @if (isAuth)
+                    {
+                        <a asp-controller="Home" asp-action="Index">Home</a>
+                        <a asp-controller="Courses" asp-action="Index">Courses</a>
+                        <a asp-controller="Projects" asp-action="Index">Projects</a>
+                        <a asp-controller="Auth" asp-action="Profile">Profile</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Auth" asp-action="Login">Login</a>
+                        <a asp-controller="Auth" asp-action="Register">Join</a>
+                    }
+                    <a asp-controller="Explore" asp-action="Index">Explore</a>
+                    <a asp-controller="Home" asp-action="About">About</a>
+                    <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </nav>
+                <p class="foot-note">
+                    Visitors can look around, but only a gardener can change their own courses and projects.
+                    &copy; @DateTime.Now.Year Angelica Benedito &middot; Made with creativity, passion &amp; a little sunshine.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+        <form method="dialog" class="dialog-body">
+            <span class="dialog-icon">@Html.Icon("trash")</span>
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p id="confirm-text"></p>
+            <div class="dialog-actions">
+                <button type="submit" value="cancel" class="btn btn-ghost">Keep it</button>
+                <button type="submit" value="ok" class="btn btn-solid-danger" id="confirm-ok">Yes, remove</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+        <button type="button" class="lb-close" aria-label="Close photo" data-lb-close>@Html.Icon("x")</button>
+        <button type="button" class="lb-nav lb-prev" aria-label="Previous photo" data-lb-prev>@Html.Icon("arrow-left")</button>
+        <figure class="lb-figure">
+            <img id="lb-image" src="" alt="" />
+            <figcaption id="lb-caption"></figcaption>
+        </figure>
+        <button type="button" class="lb-nav lb-next" aria-label="Next photo" data-lb-next>@Html.Icon("arrow-right")</button>
+    </dialog>
+
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

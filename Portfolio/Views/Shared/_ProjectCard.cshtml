@@ -1,0 +1,43 @@
+@model ProjectCardVm
+@{
+    var p = Model.Project;
+    var cover = Url.Content(Ui.CoverOf(p));
+    var summary = Ui.Excerpt(p.Description, 150);
+}
+<article class="card project-card" data-course="@p.CourseCode">
+    <a class="card-media" asp-controller="Explore" asp-action="ProjectDetails" asp-route-username="@p.OwnerUsername" asp-route-id="@p.ProjectId" tabindex="-1" aria-hidden="true">
+        <img src="@cover" alt="" loading="lazy" onerror="this.removeAttribute('onerror');this.src='@Url.Content(Ui.Fallback(p.ProjectId))'" />
+        <span class="chip">@p.CourseCode</span>
+        @if (p.Images.Count > 1)
+        {
+            <span class="badge">@Html.Icon("image") @p.Images.Count</span>
+        }
+    </a>
+
+    <div class="card-body">
+        <h3><a asp-controller="Explore" asp-action="ProjectDetails" asp-route-username="@p.OwnerUsername" asp-route-id="@p.ProjectId">@p.Title</a></h3>
+        <p class="clamp-2">@(summary.Length > 0 ? summary : "A project from the garden.")</p>
+        <div class="meta">
+            @if (p.CompletedDate.HasValue)
+            {
+                <span>@Html.Icon("calendar") @p.CompletedDate.Value.ToString("MMM d, yyyy")</span>
+            }
+            <span>@p.CourseName</span>
+        </div>
+    </div>
+
+    <div class="card-foot">
+        <a class="link-arrow" asp-controller="Explore" asp-action="ProjectDetails" asp-route-username="@p.OwnerUsername" asp-route-id="@p.ProjectId">View project @Html.Icon("arrow-up-right")</a>
+        @if (Model.Actions)
+        {
+            <div class="card-actions">
+                <a class="icon-btn" asp-controller="Projects" asp-action="Edit" asp-route-id="@p.ProjectId" title="Edit project" aria-label="Edit @p.Title">@Html.Icon("pencil")</a>
+                <form asp-controller="Projects" asp-action="Delete" asp-route-id="@p.ProjectId" method="post"
+                      data-confirm="@($"\"{p.Title}\" and its photos will be removed from your garden for good.")"
+                      data-confirm-title="Remove this project?" data-confirm-ok="Yes, remove it">
+                    <button type="submit" class="icon-btn is-danger" title="Delete project" aria-label="Delete @p.Title">@Html.Icon("trash")</button>
+                </form>
+            </div>
+        }
+    </div>
+</article>

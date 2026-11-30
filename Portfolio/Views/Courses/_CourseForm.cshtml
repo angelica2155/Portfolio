@@ -1,0 +1,43 @@
+@model Course
+
+<form method="post" novalidate="novalidate">
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="CourseId" />
+
+    <div class="field">
+        <label asp-for="Code"></label>
+        <input asp-for="Code" class="input" placeholder="e.g. DBMWEB1" maxlength="20" autocomplete="off" autofocus />
+        <span asp-validation-for="Code" class="field-error"></span>
+        <p class="hint">Letters and numbers only. It appears as a small chip on every project in this course.</p>
+    </div>
+
+    <div class="field">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="input" placeholder="e.g. Database Management for Web" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+
+    <div class="grid-2">
+        <div class="field">
+            <label asp-for="Semester"></label>
+            <input asp-for="Semester" class="input" placeholder="e.g. 1st Semester" />
+            <span asp-validation-for="Semester" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="AcademicYear"></label>
+            <input asp-for="AcademicYear" class="input" placeholder="2026-2027" />
+            <span asp-validation-for="AcademicYear" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="field">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="textarea" rows="5" placeholder="What is this course about? What did you learn?"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-lime">@Html.Icon("check") Save course</button>
+        <a class="btn btn-ghost" asp-controller="Courses" asp-action="Index">Cancel</a>
+    </div>
+</form>

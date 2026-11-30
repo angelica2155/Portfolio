@@ -1,0 +1,94 @@
+@model CourseDetailsViewModel
+@{
+    var owner = Model.Owner;
+    var course = Model.Course;
+    ViewData["Title"] = $"{course.Code} · {course.Name}";
+    ViewData["Scene"] = "noon";
+
+    var photo = Ui.SafeImage(owner.ProfileImageUrl);
+    var term = Ui.Term(course);
+}
+
+<div class="page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a asp-controller="Explore" asp-action="Index">Explore</a> @Html.Icon("chevron-right")
+        <a asp-controller="Explore" asp-action="Portfolio" asp-route-username="@owner.Username">@owner.FullName</a> @Html.Icon("chevron-right")
+        <span aria-current="page">@course.Code</span>
+    </nav>
+
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">Course &middot; @course.Code</p>
+            <h1>@course.Name</h1>
+            <div class="stat-row mt-1">
+                @if (term.Length > 0)
+                {
+                    <span class="stat-pill">@term</span>
+                }
+                <span class="stat-pill"><b>@Model.Projects.Count</b> @(Model.Projects.Count == 1 ? "Project" : "Projects")</span>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(course.Description))
+            {
+                <p class="lead mt-2">@course.Description</p>
+            }
+        </div>
+
+        <a class="owner-chip" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@owner.Username">
+            <span class="avatar">
+                @if (photo is not null)
+                {
+                    <img src="@photo" alt="" />
+                }
+                else
+                {
+                    @owner.Initial
+                }
+            </span>
+            <span><small>Gardener</small>@owner.FullName</span>
+        </a>
+    </header>
+
+    @if (Model.IsOwner)
+    {
+        <div class="notice" role="note">
+            @Html.Icon("eye")
+            <span>This is your course. Visitors see this page without the edit buttons.</span>
+            <span class="notice-actions">
+                <a class="btn btn-dark btn-sm" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.CourseId">@Html.Icon("pencil") Edit course</a>
+                <a class="btn btn-dark btn-sm" asp-controller="Projects" asp-action="Create" asp-route-courseId="@course.CourseId">@Html.Icon("plus") Add project</a>
+            </span>
+        </div>
+    }
+
+    <section class="sheet" aria-labelledby="cd-projects">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Projects</p>
+                <h2 id="cd-projects">Grown in <em class="fill-text">@course.Code</em></h2>
+            </div>
+            <a class="btn btn-ghost btn-sm" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@owner.Username">@Html.Icon("arrow-left") All of @(owner.FirstName)'s garden</a>
+        </div>
+
+        @if (Model.Projects.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("sprout")</span>
+                <h3>Nothing planted here yet</h3>
+                <p>@(Model.IsOwner ? "Add a project to this course and it will appear here." : "There are no projects in this course yet. Check back soon.")</p>
+                @if (Model.IsOwner)
+                {
+                    <a class="btn btn-lime" asp-controller="Projects" asp-action="Create" asp-route-courseId="@course.CourseId">@Html.Icon("plus") Add a project</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="grid-cards">
+                @foreach (var p in Model.Projects)
+                {
+                    <partial name="_ProjectCard" model="new ProjectCardVm(p, Model.IsOwner)" />
+                }
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,71 @@
+@model ProjectsIndexViewModel
+@{
+    var selected = Model.SelectedCourse;
+    ViewData["Title"] = selected is null ? "Projects" : $"Projects in {selected.Code}";
+    ViewData["Scene"] = "mist";
+    var username = User.Identity?.Name ?? "";
+}
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head-main">
+            <p class="eyebrow">My projects</p>
+            @if (selected is null)
+            {
+                <h1>Everything you've <em>grown</em></h1>
+                <p class="lead">Your projects with their photos and links. Visitors see the same cards on your public page, without the edit buttons.</p>
+            }
+            else
+            {
+                <h1>Projects in <em>@selected.Code</em></h1>
+                <p class="lead">@selected.Name</p>
+            }
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-lime" asp-controller="Projects" asp-action="Create" asp-route-courseId="@selected?.CourseId">@Html.Icon("plus") Add a project</a>
+            <a class="btn btn-ghost" asp-controller="Explore" asp-action="Portfolio" asp-route-username="@username">@Html.Icon("globe") My public page</a>
+        </div>
+    </header>
+
+    <section class="sheet" aria-label="Your projects">
+        @if (Model.Courses.Count > 0)
+        {
+            <nav class="filters" aria-label="Filter by course">
+                <a class="filter@(selected is null ? " is-active" : "")" asp-controller="Projects" asp-action="Index" aria-current="@(selected is null ? "true" : null)">All courses</a>
+                @foreach (var c in Model.Courses)
+                {
+                    var on = selected?.CourseId == c.CourseId;
+                    <a class="filter@(on ? " is-active" : "")" asp-controller="Projects" asp-action="Index" asp-route-courseId="@c.CourseId" aria-current="@(on ? "true" : null)">@c.Code <small>@c.ProjectCount</small></a>
+                }
+            </nav>
+        }
+
+        @if (Model.Courses.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("book")</span>
+                <h3>Plant a course first</h3>
+                <p>Every project grows inside a course, so add one before your first project.</p>
+                <a class="btn btn-lime" asp-controller="Courses" asp-action="Create">@Html.Icon("plus") Add a course</a>
+            </div>
+        }
+        else if (Model.Projects.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty-mark">@Html.Icon("sprout")</span>
+                <h3>@(selected is null ? "No projects yet" : $"Nothing planted in {selected.Code} yet")</h3>
+                <p>Add a project with a few photos, a video link or a Drive folder, and it will bloom here and on your public page.</p>
+                <a class="btn btn-lime" asp-controller="Projects" asp-action="Create" asp-route-courseId="@selected?.CourseId">@Html.Icon("plus") Add a project</a>
+            </div>
+        }
+        else
+        {
+            <div class="grid-cards">
+                @foreach (var project in Model.Projects)
+                {
+                    <partial name="_ProjectCard" model="new ProjectCardVm(project, true)" />
+                }
+            </div>
+        }
+    </section>
+</div>
