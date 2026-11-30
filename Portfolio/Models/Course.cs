@@ -16,7 +16,7 @@ public class Course
     [Required]
     [StringLength(20)]
     [RegularExpression(@"^[A-Za-z0-9]+$", ErrorMessage = "Use letters and numbers only (no spaces)")]
-    public string Code { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty; 
 
     [Required]
     [StringLength(100)]

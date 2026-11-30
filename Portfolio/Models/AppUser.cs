@@ -19,3 +19,4 @@ public class AppUser
 
     public DateTime CreatedAt { get; set; }
 }
+ 

@@ -19,7 +19,7 @@ public static class DatabaseUpgrade
             var present = (bool)(await tables.ExecuteScalarAsync() ?? false);
             if (!present)
             {
-                logger.LogWarning(
+                logger.LogWarning( 
                     "The database has no portfolio tables yet. Run sql/schema.sql once (see README.md), then restart the app.");
                 return;
             }

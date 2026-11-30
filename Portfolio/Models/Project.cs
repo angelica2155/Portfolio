@@ -20,7 +20,7 @@ public class Project
 
     [DataType(DataType.Date)]
     [Display(Name = "Completed On")]
-    public DateTime? CompletedDate { get; set; }
+    public DateTime? CompletedDate { get; set; } 
 
     [StringLength(500)]
     [RegularExpression(@"^(https?:\/\/)?((www|m)\.)?(youtube\.com\/(watch\?v=|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}",

@@ -17,7 +17,7 @@ public class HomeController : Controller
     private readonly ProjectRepository _projects;
     private readonly CourseRepository _courses;
     private readonly AuthRepository _users;
-
+     
     public HomeController(
         ProjectRepository projects,
         CourseRepository courses,

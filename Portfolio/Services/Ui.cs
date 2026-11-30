@@ -21,7 +21,7 @@ public static class Ui
     public static string CoverOf(Project p) =>
         SafeImage(p.Images.FirstOrDefault()?.PublicUrl) ?? Fallback(p.ProjectId);
 
-    public static string Fallback(long id) =>
+    public static string Fallback(long id) => 
         $"~/img/covers/cover-{(int)(Math.Abs(id) % 4) + 1}.webp";
 
     // Only uploaded files and http(s) pictures are ever used as an <img> source.

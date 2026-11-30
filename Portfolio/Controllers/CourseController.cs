@@ -13,7 +13,7 @@ namespace Portfolio.Controllers;
 [Authorize]
 public class CoursesController : Controller
 {
-    private readonly CourseRepository _courses;
+    private readonly CourseRepository _courses; 
     public CoursesController(CourseRepository courses) => _courses = courses;
 
     private long UserId => User.RequireUserId();

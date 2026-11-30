@@ -19,7 +19,7 @@ public class Gardener
 
     public string Initial =>
         FullName.Length > 0 ? FullName.Substring(0, 1).ToUpperInvariant() : "?";
-
+     
     public string FirstName
     {
         get

@@ -22,7 +22,7 @@ public static class LinkHelper
         url = abs;
         return true;
     }
-
+     
     // Used by views as a last safety check before rendering an href.
     public static bool IsSafe(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) &&

@@ -15,7 +15,7 @@ namespace Portfolio.Controllers;
 // The owner's edit buttons live in CoursesController / ProjectsController,
 // which require a login and are scoped to the signed-in user.
 // =====================================================
-[AllowAnonymous]
+[AllowAnonymous] 
 public class ExploreController : Controller
 {
     private readonly AuthRepository _users;

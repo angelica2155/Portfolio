@@ -336,7 +336,7 @@ public class AuthController : Controller
 
                 ExpiresUtc = DateTimeOffset.UtcNow.AddDays(
                     rememberMe ? 14 : 1),
-
+                 
                 AllowRefresh = true
             });
     }

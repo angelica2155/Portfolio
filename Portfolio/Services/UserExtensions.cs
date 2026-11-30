@@ -16,3 +16,4 @@ public static class UserExtensions
     public static long RequireUserId(this ClaimsPrincipal user) =>
         user.GetUserId() ?? throw new UnauthorizedAccessException();
 }
+ 

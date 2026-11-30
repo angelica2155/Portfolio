@@ -22,3 +22,4 @@ CREATE TABLE IF NOT EXISTS portfolio.project_link (
     CONSTRAINT chk_project_link_url
         CHECK (url LIKE 'http://%' OR url LIKE 'https://%')
 );
+  

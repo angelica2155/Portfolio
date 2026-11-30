@@ -84,7 +84,7 @@ public class CourseRepository
         await using var cmd = new NpgsqlCommand(sql, conn);
         AddParameters(cmd, c);
         cmd.Parameters.AddWithValue("uid", userId);
-        await cmd.ExecuteNonQueryAsync();
+        await cmd.ExecuteNonQueryAsync(); 
     }
 
     // false = this course does not exist or is not yours

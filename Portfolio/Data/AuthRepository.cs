@@ -125,8 +125,7 @@ public class AuthRepository
     {
         const string sql = @"
     INSERT INTO portfolio.app_user
-        (username, password_hash, full_name, email)
-    VALUES
+        (username, password_hash, full_name, email) 
         (@username, @password, @fullname, @email)
     RETURNING user_id";
 

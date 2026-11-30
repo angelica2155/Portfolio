@@ -25,7 +25,7 @@ BEGIN
          'Introduction to programming using C#')
     RETURNING course_id INTO course_one;
 
-    INSERT INTO portfolio.course
+    INSERT INTO portfolio.course 
         (user_id, code, name, semester, academic_year, description)
     VALUES
         (owner_id, 'DBMWEB1', 'Database Management and Web Systems', '1st semester', '2026-2027',

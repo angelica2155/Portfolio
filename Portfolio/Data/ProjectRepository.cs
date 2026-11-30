@@ -17,7 +17,7 @@ public class ProjectRepository
     // A project belongs to the user who owns its course.
     private const string SelectSql = @"
         SELECT
-            p.project_id,
+            p.project_id, 
             p.course_id,
             p.title,
             p.description,

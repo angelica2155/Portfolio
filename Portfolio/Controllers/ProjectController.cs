@@ -16,7 +16,7 @@ public class ProjectsController : Controller
     // 10 photos x 10 MB + form fields
     private const long MaxRequestBytes = 110L * 1024 * 1024;
 
-    private readonly ProjectRepository _projects;
+    private readonly ProjectRepository _projects; 
     private readonly CourseRepository _courses;
     private readonly ImageStorage _images;
     private readonly ILogger<ProjectsController> _log;

@@ -98,3 +98,4 @@ public class ImageStorage
         return jpg || png || gif || webp;
     }
 }
+ 

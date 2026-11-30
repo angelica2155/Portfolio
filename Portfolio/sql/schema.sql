@@ -24,7 +24,7 @@ CREATE TABLE portfolio.app_user (
     full_name VARCHAR(120) NOT NULL,
 
     email VARCHAR(254),
-
+     
     bio TEXT,
 
     profile_image_url VARCHAR(500),

@@ -24,7 +24,7 @@ WHERE user_id IS NULL;
 
 -- Only lock the column down when every course has an owner
 -- (if you have courses but no account yet, register first and
---  run this file again).
+--  run this file again). 
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM portfolio.course WHERE user_id IS NULL) THEN
@@ -32,7 +32,7 @@ BEGIN
     END IF;
 END $$;
 
-ALTER TABLE portfolio.course DROP CONSTRAINT IF EXISTS uq_course_code;
+ALTER TABLE portfolio.course DROP CONSTRAINT IF EXISTS uq_course_code; 
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_course_user_code
     ON portfolio.course (user_id, code);

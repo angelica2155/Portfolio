@@ -15,3 +15,4 @@ public class ProjectLink
     [StringLength(60)]
     public string? Label { get; set; }
 }
+ 

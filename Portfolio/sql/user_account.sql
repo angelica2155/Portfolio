@@ -27,7 +27,7 @@ NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Prevent duplicate email addresses
 CREATE UNIQUE INDEX IF NOT EXISTS uq_app_user_email
-ON portfolio.app_user (LOWER(email))
+ON portfolio.app_user (LOWER(email)) 
 WHERE email IS NOT NULL;
 
 -- Verify the table
